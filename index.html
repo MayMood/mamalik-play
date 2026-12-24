@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<meta name="apple-mobile-web-app-title" content="Mamalik">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mamalik</title>
+<meta name="claude:search" content="Mamalik is a small turn-based empire strategy game for phones set across the Arab and Islamic world. Pick a region such as Najd, Andalus or Oman, grow cities by harvesting dates, camels and pearls, research techs, send caravans, make peace or break guest right, and win on points after 30 turns or by conquest. A tiny 4X on an isometric low-poly desert map with computer rivals and pass-and-play for friends.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sea:#0e5a63;--sea2:#0a434b;--ink:#f6ead2;--panel:#2a1c14;--panel2:#3a2819;--line:#1a110b;--gold:#f2b134;--tq:#19b3a6;--red:#e0523a;--sand:#e8cd8f;
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 30%,#13707a,var(--sea2));color:var(--ink);font:16px/1.3 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:'Reem Kufi',Rubik,sans-serif;margin:0;line-height:1.05}
+#app{height:100%;display:flex;flex-direction:column;max-width:620px;margin:0 auto;padding:calc(var(--sat) + 6px) 8px calc(var(--sab) + 8px);gap:6px}
+#top{display:flex;align-items:center;gap:6px}
+#fac{display:flex;align-items:center;gap:7px;flex:1;font-weight:700}
+#fac i{width:26px;height:26px;border-radius:7px;border:2px solid var(--ink);flex:none}
+#fac b{font-family:'Reem Kufi';font-size:19px;display:block;line-height:1}
+#fac small{font-size:13px;opacity:.8}
+.chip{background:var(--panel);border-radius:9px;padding:4px 9px;text-align:center;border-bottom:3px solid var(--line);min-width:58px}
+.chip span{display:block;font-size:12px;opacity:.75}
+.chip b{font-size:19px}
+#din b{color:var(--gold)}
+.ib{width:40px;height:40px;border-radius:10px;background:var(--panel);border-bottom:3px solid var(--line);font-weight:700;font-size:18px;display:grid;place-items:center;flex:none}
+#mapWrap{flex:1 1 auto;min-height:0;overflow:auto;border-radius:14px;position:relative;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#mapWrap::-webkit-scrollbar{display:none}
+#map{display:block;margin:0 auto}
+#map .tl{cursor:pointer}
+#zoom{position:absolute;right:14px;display:flex;flex-direction:column;gap:6px;z-index:2}
+#toast{position:absolute;left:50%;transform:translateX(-50%);top:58px;background:rgba(26,17,11,.92);padding:7px 14px;border-radius:10px;font-weight:500;font-size:15px;pointer-events:none;opacity:0;transition:opacity .25s;max-width:90%;text-align:center;z-index:5}
+#toast.on{opacity:1}
+#panel{background:var(--panel);border-radius:14px;padding:9px 10px;border-bottom:4px solid var(--line);min-height:118px;display:flex;flex-direction:column;gap:7px}
+#info{display:flex;gap:9px;align-items:center;min-height:38px}
+#info .ttl{font-family:'Reem Kufi';font-size:18px;font-weight:700;line-height:1.05}
+#info .sub{font-size:14px;opacity:.8}
+#acts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#acts::-webkit-scrollbar{display:none}
+.ab{flex:none;min-height:46px;min-width:64px;border-radius:10px;background:var(--panel2);border-bottom:3px solid var(--line);padding:4px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:500;font-size:13px;line-height:1.1}
+.ab b{font-size:15px}
+.ab em{font-style:normal;color:var(--gold);font-weight:700}
+.ab[disabled]{opacity:.38}
+.ab.hot{background:var(--tq);color:#06302c}
+.ab.hot em{color:#06302c}
+#bot{display:flex;gap:6px}
+#bot .ab{flex:1;min-width:0}
+#end{background:var(--gold);color:#2a1c14;font-size:17px;font-weight:700;flex:1.4!important}
+.modal{position:fixed;inset:0;background:rgba(8,20,22,.72);display:grid;place-items:center;z-index:20;padding:calc(var(--sat) + 12px) 12px calc(var(--sab) + 12px)}
+.sheet{background:var(--panel);border-radius:16px;padding:16px;width:min(100%,560px);max-height:100%;overflow:auto;border-bottom:5px solid var(--line)}
+.sheet h2{font-size:26px;margin-bottom:6px}
+.sheet p{margin:6px 0;opacity:.9}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.big{min-height:48px;border-radius:11px;background:var(--panel2);padding:8px 14px;font-weight:700;border-bottom:3px solid var(--line);flex:1}
+.big.go{background:var(--gold);color:#2a1c14}
+.big.tq{background:var(--tq);color:#06302c}
+.techs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.tb{border-radius:10px;padding:7px 6px;background:var(--panel2);text-align:left;border-bottom:3px solid var(--line);font-size:13px;line-height:1.15;min-height:64px}
+.tb b{display:block;font-size:15px}
+.tb.own{background:#1f5e4a}
+.tb.can{background:var(--tq);color:#06302c}
+.tb[disabled]{opacity:.45}.tb.own[disabled]{opacity:1}
+.br{grid-column:1/-1;font-size:13px;opacity:.7;margin-top:6px}
+.facs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.fb{border-radius:11px;padding:8px;background:var(--panel2);text-align:left;border:3px solid transparent;font-size:13px;line-height:1.2}
+.fb b{font-family:'Reem Kufi';font-size:17px;display:flex;align-items:center;gap:6px}
+.fb b i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.fb.sel{border-color:var(--gold)}
+.seat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel2);border-radius:10px;padding:6px 8px;margin-top:6px}
+.seat i{width:20px;height:20px;border-radius:6px}
+.seat button{min-height:40px;border-radius:9px;background:var(--panel);padding:0 10px;font-weight:700}
+.seg{display:flex;gap:6px;margin-top:6px}
+.seg button{flex:1;min-height:42px;border-radius:9px;background:var(--panel2);font-weight:700}
+.seg button.on{background:var(--tq);color:#06302c}
+.lbl{font-size:13px;opacity:.75;margin-top:12px}
+.rel{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel2);border-radius:10px;padding:8px;margin-top:6px}
+.rel i{width:18px;height:18px;border-radius:5px}
+.rel button{min-height:42px;border-radius:9px;padding:0 10px;font-weight:700;background:var(--tq);color:#06302c}
+.rel button.war{background:var(--red);color:#fff}
+#title{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:linear-gradient(#f2b45a 0%,#e88a4a 38%,#9c4a5a 70%,#3b2440 100%);text-align:center;overflow:hidden}
+#title h1{font-size:clamp(48px,14vw,76px);color:#2a1c14;letter-spacing:.01em;position:relative}
+#title .ar{font-family:'Reem Kufi';font-size:28px;color:#2a1c14;opacity:.85;position:relative}
+#title p{color:#2a1c14;max-width:420px;margin:0;font-weight:500;position:relative}
+#title .row{width:min(100%,360px);flex-direction:column;position:relative}
+#title svg.sky{position:absolute;inset:auto 0 0 0;width:100%;height:46%}
+.log{font-size:14px;opacity:.85;max-height:150px;overflow:auto;margin-top:8px}
+.log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+table.sc{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+table.sc td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+table.sc td:last-child{text-align:right;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div id="fac"><i></i><div><b>Mamalik</b><small></small></div></div>
+    <div class="chip" id="trn"><span>Turn</span><b>1</b></div>
+    <div class="chip" id="din"><span>Dinars</span><b>5</b></div>
+    <div class="chip" id="scr"><span>Score</span><b>0</b></div>
+    <button class="ib" id="menu" aria-label="Menu">≡</button>
+  </div>
+  <div id="mapWrap"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div id="toast"></div>
+  <div id="panel">
+    <div id="info"></div>
+    <div id="acts"></div>
+    <div id="bot">
+      <button class="ab" id="bTech"><b>Techs</b><span>research</span></button>
+      <button class="ab" id="bMajlis"><b>Majlis</b><span>peace, war</span></button>
+      <button class="ab" id="bNext"><b>Next</b><span>idle unit</span></button>
+      <button class="ab" id="end">End turn</button>
+    </div>
+  </div>
+</div>
+<div id="zoom" hidden></div>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<div id="title">
+  <svg class="sky" viewBox="0 0 400 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="300" cy="70" r="34" fill="#fbe3a0" opacity=".9"/>
+    <path d="M0 120 Q60 95 120 118 T250 112 T400 104 V180 H0Z" fill="#c9744a"/>
+    <path d="M0 140 Q90 118 170 138 T400 130 V180 H0Z" fill="#a8583f"/>
+    <g fill="#5a2f35"><path d="M70 140 v-26 h6 v26z"/><path d="M73 114 q-16 -2 -22 6 q12 -6 22 -3 q-8 -10 -20 -10 q14 -2 20 6 q4 -10 16 -10 q-10 4 -14 10 q12 -4 20 4 q-12 -4 -22 -3z"/>
+    <path d="M200 146 v-24 q0 -18 18 -24 q18 6 18 24 v24z"/><path d="M216 98 l2 -10 l2 10z"/><rect x="180" y="118" width="16" height="28"/><rect x="238" y="122" width="14" height="24"/><path d="M180 118 q8 -12 16 0z"/>
+    <path d="M318 150 q4 -14 14 -16 q6 -10 14 -2 l6 -6 q4 4 0 8 q-2 8 -8 10 l0 6 h-3 l-1 -5 h-10 l-1 5 h-3 l-1 -6 q-4 2 -7 6z"/></g>
+  </svg>
+  <div class="ar">ممالك</div>
+  <h1>Mamalik</h1>
+  <p>Grow a small kingdom across the Arab and Islamic world. Win on points in 30 turns, or take every rival city.</p>
+  <div class="row">
+    <button class="big go" id="tNew">New game</button>
+    <button class="big" id="tCont" hidden>Continue</button>
+    <button class="big" id="tHow">How to play</button>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- data ---------- */
+const FAC={
+ najd:{n:'Najd',ar:'نجد',c:'#d23c2a',tech:['riding'],u:'Camel riders cross dunes without stopping',cities:['Diriyah','Unaizah','Buraydah','Hail','Sudair','Kharj','Shaqra','Majmaah','Zulfi','Huraymila']},
+ hijaz:{n:'Hijaz',ar:'الحجاز',c:'#e6a817',tech:['trade'],u:'Caravan roads pay 1 extra dinar',cities:['Jeddah','Taif','Yanbu','Rabigh','Khaybar','AlUla','Tabuk','Umluj','Wajh','Qunfudhah']},
+ andalus:{n:'Andalus',ar:'الأندلس',c:'#2e9a5b',tech:['irrigation'],u:'Farms add 1 extra population',cities:['Qurtuba','Gharnata','Ishbiliya','Tulaytula','Malaqa','Balansiya','Almariya','Saraqusta','Murcia','Qadis']},
+ maghreb:{n:'Maghreb',ar:'المغرب',c:'#2f6fd0',tech:['climbing'],u:'Archers on mountains shoot 1 tile further',cities:['Fas','Marrakush','Tilimsan','Sijilmasa','Tanja','Aghmat','Miknas','Sala','Tahart','Sabta']},
+ misr:{n:'Misr',ar:'مصر',c:'#8a55c8',tech:['sailing'],u:'Capital starts at level 2, Nile granary',cities:['Al-Fustat','Iskandariya','Aswan','Dumyat','Rashid','Asyut','Al-Minya','Qus','Al-Qahira','Tinnis']},
+ iraq:{n:'Iraq',ar:'العراق',c:'#17a2a8',tech:['scholarship'],u:'House of Wisdom: every tech 1 dinar cheaper',cities:['Baghdad','Basra','Kufa','Mosul','Wasit','Samarra','Hilla','Anbar','Tikrit','Raqqa']},
+ yaman:{n:'Yaman',ar:'اليمن',c:'#e8742a',tech:['terracing'],u:'Incense terraces add 1 extra population',cities:["Sana'a",'Zabid','Aden','Marib','Taizz','Shibam','Saada','Mukalla','Tarim','Najran']},
+ oman:{n:'Oman',ar:'عُمان',c:'#d64d8f',tech:['sailing'],u:'Pearl beds add 1 extra population; boats move 1 further',cities:['Muscat','Sohar','Nizwa','Sur','Qalhat','Salalah','Rustaq','Bahla','Ibri','Khasab']}
+};
+const FKEYS=Object.keys(FAC);
+const TECH={
+ herding:{n:'Herding',t:1,br:'Herding',d:'Harvest camels'},
+ riding:{n:'Riding',t:2,p:'herding',br:'Herding',d:'Camel rider'},
+ faris:{n:'Faris',t:3,p:'riding',br:'Herding',d:'Faris heavy cavalry'},
+ archery:{n:'Archery',t:1,br:'Arms',d:'Archer; palm groves defend'},
+ smithing:{n:'Smithing',t:2,p:'archery',br:'Arms',d:'Damascus blade'},
+ manjaniq:{n:'Manjaniq',t:3,p:'smithing',br:'Arms',d:'Mangonel siege'},
+ climbing:{n:'Climbing',t:1,br:'Mountain',d:'Cross mountains; Shield guard'},
+ terracing:{n:'Terracing',t:2,p:'climbing',br:'Mountain',d:'Incense terraces'},
+ astronomy:{n:'Astronomy',t:3,p:'terracing',br:'Mountain',d:'Reveal the whole map'},
+ sailing:{n:'Sailing',t:1,br:'Sea',d:'Fishing; units sail on coast'},
+ navigation:{n:'Navigation',t:2,p:'sailing',br:'Sea',d:'Open sea; pearl diving'},
+ shipyards:{n:'Shipyards',t:3,p:'navigation',br:'Sea',d:'Boats become war dhows'},
+ trade:{n:'Trade',t:1,br:'Trade',d:'Caravans build roads'},
+ coinage:{n:'Coinage',t:2,p:'trade',br:'Trade',d:'+1 dinar per city'},
+ caravanserai:{n:'Caravanserai',t:3,p:'coinage',br:'Trade',d:'Roads pay +1 more'},
+ irrigation:{n:'Irrigation',t:1,br:'Water',d:'Farms on crops'},
+ gardens:{n:'Gardens',t:2,p:'irrigation',br:'Water',d:'Cities can build a garden'},
+ medicine:{n:'Medicine',t:3,p:'gardens',br:'Water',d:'Units heal 2 more'},
+ scholarship:{n:'Scholarship',t:1,br:'Knowledge',d:'Techs 1 dinar cheaper'},
+ poetry:{n:'Poetry',t:2,p:'scholarship',br:'Knowledge',d:'Poet: win over enemies'},
+ algebra:{n:'Algebra',t:3,p:'poetry',br:'Knowledge',d:'+100 score, techs 1 cheaper'}
+};
+const UT={
+ foot:{n:'Footman',c:2,hp:10,a:2,d:2,m:1,r:1,cap:1},
+ rider:{n:'Camel rider',c:3,hp:10,a:2,d:1,m:2,r:1,t:'riding',esc:1,cap:1},
+ archer:{n:'Archer',c:3,hp:10,a:2,d:1,m:1,r:2,t:'archery',cap:1},
+ guard:{n:'Shield guard',c:3,hp:15,a:1,d:3,m:1,r:1,t:'climbing',cap:1},
+ blade:{n:'Damascus blade',c:5,hp:15,a:3,d:3,m:1,r:1,t:'smithing',cap:1},
+ caravan:{n:'Caravan',c:4,hp:6,a:0,d:1,m:2,r:0,t:'trade'},
+ poet:{n:'Poet',c:5,hp:10,a:0,d:1,m:1,r:1,t:'poetry',cap:1},
+ faris:{n:'Faris',c:8,hp:12,a:3.5,d:1,m:3,r:1,t:'faris',per:1,cap:1},
+ manjaniq:{n:'Manjaniq',c:8,hp:10,a:4,d:0,m:1,r:3,t:'manjaniq',cap:1},
+ marid:{n:'Marid',c:0,hp:40,a:4,d:4,m:1,r:1,cap:1}
+};
+const TRAIN=['foot','rider','archer','guard','blade','caravan','poet','faris','manjaniq'];
+const RES={
+ dates:{n:'Dates',on:['palm'],c:2,p:1,t:null},
+ camels:{n:'Camels',on:['sand','dune'],c:2,p:1,t:'herding'},
+ fish:{n:'Fish',on:['water'],c:2,p:1,t:'sailing'},
+ crops:{n:'Crops',on:['sand'],c:5,p:2,t:'irrigation',b:'farm'},
+ incense:{n:'Incense',on:['mount'],c:5,p:2,t:'terracing',b:'terrace'},
+ pearls:{n:'Pearls',on:['ocean','water'],c:5,p:2,t:'navigation'}
+};
+const TER={sand:'Desert',dune:'Dunes',palm:'Palm grove',mount:'Mountains',water:'Coast',ocean:'Open sea'};
+const TCOL={sand:['#ecd08e','#c9a560','#b38c4a'],dune:['#f0c27a','#cf9a52','#b88240'],palm:['#d9c47e','#b39b55','#9a8446'],mount:['#c98f5f','#9c6a44','#835636'],water:['#3fb6bd','#23868d','#1b6f75'],ocean:['#1f8c9c','#176a77','#125761']};
+
+/* ---------- state ---------- */
+let G=null,sel=null,muted=false,busy=false,zoom=1,hl=null;
+try{muted=localStorage.getItem('mm_mute')==='1'}catch(e){}
+const T=(x,y)=>G.tiles[y*G.n+x];
+const inb=(x,y)=>x>=0&&y>=0&&x<G.n&&y<G.n;
+const N8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const nb=(x,y)=>N8.map(([a,b])=>[x+a,y+b]).filter(([a,b])=>inb(a,b));
+const dist=(a,b,c,d)=>Math.max(Math.abs(a-c),Math.abs(b-d));
+const P=()=>G.players[G.cur];
+const has=(p,t)=>p.techs.includes(t);
+const unitAt=(x,y)=>G.units.find(u=>u.x===x&&u.y===y);
+const cityById=id=>G.cities.find(c=>c.id===id);
+const cityAt=(x,y)=>{const t=T(x,y);return t.city!=null?cityById(t.city):null};
+const facOf=p=>FAC[G.players[p].fac];
+const isLand=t=>t.t!=='water'&&t.t!=='ocean';
+
+/* ---------- audio ---------- */
+let AC=null;
+function audio(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state==='suspended')AC.resume()}
+function sfx(k){if(muted||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;const S={tap:[520,.05,'triangle'],move:[330,.08,'triangle'],hit:[140,.18,'sawtooth'],kill:[90,.3,'square'],coin:[880,.12,'sine'],level:[660,.35,'sine'],tech:[740,.3,'triangle'],bad:[120,.25,'square'],road:[600,.25,'sine'],verse:[980,.4,'sine']}[k]||[400,.1,'sine'];
+o.type=S[2];o.frequency.setValueAtTime(S[0],t);if(k==='level'||k==='tech'||k==='verse')o.frequency.exponentialRampToValueAtTime(S[0]*1.5,t+S[1]);if(k==='kill'||k==='hit')o.frequency.exponentialRampToValueAtTime(S[0]*.5,t+S[1]);
+g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+S[1]);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+S[1]+.02)}
+
+/* ---------- map generation ---------- */
+function noise(n,s){const g=[];const k=Math.ceil(n/s)+2;for(let i=0;i<k*k;i++)g.push(Math.random());
+ const sm=t=>t*t*(3-2*t);return (x,y)=>{const fx=x/s,fy=y/s,ix=Math.floor(fx),iy=Math.floor(fy),tx=sm(fx-ix),ty=sm(fy-iy);const v=(a,b)=>g[b*k+a];
+ const a=v(ix,iy)+(v(ix+1,iy)-v(ix,iy))*tx,b=v(ix,iy+1)+(v(ix+1,iy+1)-v(ix,iy+1))*tx;return a+(b-a)*ty}}
+function genMap(n,np){
+ const e1=noise(n,4),e2=noise(n,2),m1=noise(n,3);const tiles=[];
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const dx=(x-(n-1)/2)/(n/2),dy=(y-(n-1)/2)/(n/2);const fall=Math.sqrt(dx*dx+dy*dy);
+  const e=e1(x,y)*.7+e2(x,y)*.3-fall*.55+.25;const m=m1(x,y);let t;
+  if(e<.12)t='ocean';else if(e<.24)t='water';else if(e>.68)t='mount';else if(m>.66)t='palm';else if(m<.3)t='dune';else t='sand';
+  tiles.push({t,r:null,b:null,city:null,ruin:false,own:null})}
+ return tiles}
+function placeCapitals(n,np){
+ let best=null;for(let k=0;k<400;k++){const pts=[];for(let i=0;i<np;i++){const m=2;pts.push([rnd(m,n-1-m),rnd(m,n-1-m)])}
+  let mn=99;for(let i=0;i<np;i++)for(let j=i+1;j<np;j++)mn=Math.min(mn,dist(...pts[i],...pts[j]));
+  let land=pts.reduce((s,[x,y])=>s+(isLand(T(x,y))?1:0),0);const sc=mn*2+land;if(!best||sc>best.sc)best={pts,sc}}
+ return best.pts}
+function carve(ax,ay,bx,by){let x=ax,y=ay;while(x!==bx||y!==by){x+=Math.sign(bx-x);y+=Math.sign(by-y);const t=T(x,y);if(!isLand(t))t.t='sand'}}
+function newGame(cfg){
+ const n=cfg.n,np=cfg.seats.length;
+ G={v:1,n,diff:cfg.diff??1,mode:cfg.mode,turn:1,maxTurn:30,cur:0,tiles:[],cities:[],units:[],players:[],roads:[],nid:1,over:false,log:[]};
+ G.tiles=genMap(n,np);
+ const caps=placeCapitals(n,np);
+ caps.forEach(([x,y],i)=>{if(i>0)carve(caps[0][0],caps[0][1],x,y)});
+ cfg.seats.forEach((s,i)=>{const f=FAC[s.fac];
+  const techs=[];f.tech.forEach(t=>{let k=t;while(k){if(!techs.includes(k))techs.unshift(k);k=TECH[k].p}});
+  G.players.push({fac:s.fac,human:s.human,alive:true,din:5,techs,exp:new Array(n*n).fill(0),rel:{},bad:0,kills:0,ni:0,met:[]})});
+ G.players.forEach((p,i)=>G.players.forEach((q,j)=>{if(i!==j)p.rel[j]='war'}));
+ caps.forEach(([x,y],i)=>{
+  for(const [a,b] of [[x,y],...nb(x,y)]){const t=T(a,b);if(!isLand(t)||t.t==='mount')t.t=Math.random()<.5?'sand':'palm'}
+  const c=addCity(x,y,i,true);if(G.players[i].fac==='misr')c.level=2;
+  addUnit('foot',i,x,y,c.id);
+  const ring=nb(x,y);const want=['dates','dates','camels','crops'];
+  for(const r of want){const opts=ring.filter(([a,b])=>{const t=T(a,b);return !t.r&&RES[r].on.includes(t.t)});
+   let spot=opts.length?pick(opts):null;if(!spot){const free=ring.filter(([a,b])=>!T(a,b).r&&isLand(T(a,b)));if(free.length){spot=pick(free);T(...spot).t=RES[r].on[0]}}if(spot)T(...spot).r=r}
+  if(G.players[i].fac==='oman'||G.players[i].fac==='misr'){const w=ring.filter(([a,b])=>!T(a,b).r&&T(a,b).t!=='palm');if(w.length){const s=pick(w);T(...s).t='water';T(...s).r='fish'}}
+ });
+ // villages
+ const want=Math.round(n*n/15);let tries=0;
+ while(G.cities.filter(c=>c.owner<0).length<want&&tries++<3000){const x=rnd(1,n-2),y=rnd(1,n-2),t=T(x,y);
+  if(!isLand(t)||t.t==='mount')continue;if(G.cities.some(c=>dist(c.x,c.y,x,y)<3))continue;addCity(x,y,-1,false)}
+ // ruins
+ tries=0;let ru=0;while(ru<Math.round(n*n/28)&&tries++<2000){const x=rnd(0,n-1),y=rnd(0,n-1),t=T(x,y);
+  if(t.city!=null||t.ruin||G.cities.some(c=>dist(c.x,c.y,x,y)<2))continue;if(t.t==='ocean'&&Math.random()<.7)continue;t.ruin=true;ru++}
+ // resources
+ G.tiles.forEach((t,i)=>{if(t.r||t.city!=null||t.ruin)return;const q=Math.random();
+  if(t.t==='palm'&&q<.45)t.r='dates';else if((t.t==='sand'||t.t==='dune')&&q<.18)t.r='camels';else if(t.t==='sand'&&q<.32)t.r='crops';
+  else if(t.t==='water'&&q<.4)t.r='fish';else if(t.t==='ocean'&&q<.14)t.r='pearls';else if(t.t==='mount'&&q<.35)t.r='incense'});
+ G.players.forEach((p,i)=>reveal(i));
+ G.cur=0;startTurn();
+}
+function addCity(x,y,owner,cap){const c={id:G.nid++,x,y,owner,level:1,pop:0,cap,wall:false,rad:1,work:0,garden:0,name:''};
+ if(owner>=0)c.name=nextName(owner);else c.name='Village';G.cities.push(c);T(x,y).city=c.id;if(owner>=0)claim(c);return c}
+function nextName(o){const p=G.players[o],l=FAC[p.fac].cities;const used=new Set(G.cities.map(c=>c.name));for(const nm of l)if(!used.has(nm))return nm;return FAC[p.fac].n+' '+(++p.ni)}
+function claim(c){for(let y=c.y-c.rad;y<=c.y+c.rad;y++)for(let x=c.x-c.rad;x<=c.x+c.rad;x++){if(!inb(x,y))continue;const t=T(x,y);if(t.own==null||t.own===c.id||(x===c.x&&y===c.y))t.own=c.id}}
+function ownerOfTile(x,y){const t=T(x,y);if(t.own==null)return -1;const c=cityById(t.own);return c?c.owner:-1}
+function addUnit(type,owner,x,y,home){const u={id:G.nid++,type:type||'foot',owner,x,y,hp:UT[type||'foot'].hp,home:home??null,moved:true,att:true,rest:false};G.units.push(u);return u}
+
+/* ---------- visibility ---------- */
+function reveal(pi){const p=G.players[pi];const mark=(x,y,r)=>{for(let b=y-r;b<=y+r;b++)for(let a=x-r;a<=x+r;a++)if(inb(a,b))p.exp[b*G.n+a]=1};
+ G.cities.forEach(c=>{if(c.owner===pi)mark(c.x,c.y,c.rad+1)});
+ G.units.forEach(u=>{if(u.owner===pi)mark(u.x,u.y,T(u.x,u.y).t==='mount'?2:1)});
+ // meetings
+ G.units.concat(G.cities).forEach(o=>{if(o.owner>=0&&o.owner!==pi&&p.exp[o.y*G.n+o.x]&&!p.met.includes(o.owner)){p.met.push(o.owner);if(!G.players[o.owner].met.includes(pi))G.players[o.owner].met.push(pi);if(G.players[pi].human&&pi===G.cur)toast('You met '+facOf(o.owner).n)}})}
+const seen=(pi,x,y)=>G.players[pi].exp[y*G.n+x]===1;
+
+/* ---------- economy ---------- */
+function income(pi){let s=0;const p=G.players[pi];
+ G.cities.forEach(c=>{if(c.owner!==pi)return;s+=c.level+(c.cap?1:0)+c.work+c.garden+(has(p,'coinage')?1:0)});
+ G.roads.forEach(r=>{const a=cityById(r.a),b=cityById(r.b);const v=1+(has(p,'caravanserai')?1:0)+(p.fac==='hijaz'?1:0);if(a&&a.owner===pi)s+=v;if(b&&b.owner===pi)s+=v});
+ return s}
+function techCost(pi,t){const p=G.players[pi];const nc=Math.max(1,G.cities.filter(c=>c.owner===pi).length);let c=TECH[t].t*nc+3;
+ if(has(p,'scholarship'))c-=1;if(has(p,'algebra'))c-=1;if(p.fac==='iraq')c-=1;return Math.max(1,c)}
+function canResearch(pi,t){const p=G.players[pi];return !has(p,t)&&(!TECH[t].p||has(p,TECH[t].p))}
+function research(pi,t){const p=G.players[pi],c=techCost(pi,t);if(!canResearch(pi,t)||p.din<c)return false;p.din-=c;p.techs.push(t);
+ if(t==='astronomy')p.exp.fill(1);return true}
+function score(pi){const p=G.players[pi];let s=0;
+ G.cities.forEach(c=>{if(c.owner===pi)s+=60+c.level*40+c.garden*50});
+ G.tiles.forEach(t=>{if(t.own!=null){const c=cityById(t.own);if(c&&c.owner===pi)s+=5}});
+ s+=p.techs.length*25+(has(p,'algebra')?100:0)+p.kills*10;
+ s+=p.exp.reduce((a,b)=>a+b,0);
+ G.roads.forEach(r=>{const a=cityById(r.a),b=cityById(r.b);if((a&&a.owner===pi)||(b&&b.owner===pi))s+=30});
+ return s}
+function cityUnits(c){return G.units.filter(u=>u.home===c.id).length}
+function canHarvest(pi,x,y){const t=T(x,y);if(!t.r)return null;const R=RES[t.r];const c=t.own!=null?cityById(t.own):null;
+ if(!c||c.owner!==pi)return null;if(R.t&&!has(G.players[pi],R.t))return null;const u=unitAt(x,y);if(u&&u.owner!==pi)return null;return R}
+function popGain(pi,r){let g=RES[r].p;const f=G.players[pi].fac;if(r==='crops'&&f==='andalus')g++;if(r==='incense'&&f==='yaman')g++;if(r==='pearls'&&f==='oman')g++;return g}
+function harvest(pi,x,y){const t=T(x,y),R=canHarvest(pi,x,y);if(!R)return false;const p=G.players[pi];if(p.din<R.c)return false;
+ p.din-=R.c;const c=cityById(t.own);const g=popGain(pi,t.r);if(R.b)t.b=R.b;t.r=null;addPop(c,g);return true}
+function addPop(c,g){c.pop+=g;while(c.pop>=c.level+1){c.pop-=c.level+1;c.level++;levelUp(c)}}
+const REW={2:[['work','Workshop','+1 dinar every turn'],['scout','Scouts','Reveal the land around the city']],3:[['wall','City wall','Defenders here are much stronger'],['gold','Treasury','+5 dinars now']],4:[['border','Grow borders','City claims a wider area'],['pop','Granary','+3 population']],5:[['garden','Garden','+1 dinar, +50 score'],['marid','Marid','A jinn giant joins your army']]};
+function levelUp(c){const o=c.owner;if(o<0)return;const opts=REW[Math.min(5,c.level)];
+ if(G.players[o].human&&o===G.cur){queue.push(()=>choose('Level '+c.level+': '+c.name,'Pick a reward for the city.',opts.map(([k,n,d])=>({n,d,f:()=>reward(c,k)}))));sfx('level')}
+ else{let k=opts[0][0];if(c.level===2)k='work';if(c.level===3)k=Math.random()<.6?'wall':'gold';if(c.level===4)k=Math.random()<.5?'border':'pop';if(c.level>=5)k=Math.random()<.5?'garden':'marid';reward(c,k)}}
+function reward(c,k){const p=G.players[c.owner];
+ if(k==='work')c.work++;else if(k==='scout'){for(let y=c.y-3;y<=c.y+3;y++)for(let x=c.x-3;x<=c.x+3;x++)if(inb(x,y))p.exp[y*G.n+x]=1}
+ else if(k==='wall')c.wall=true;else if(k==='gold')p.din+=5;else if(k==='border'){c.rad=2;claim(c)}else if(k==='pop')addPop(c,3);
+ else if(k==='garden')c.garden++;else if(k==='marid'){const s=freeNear(c.x,c.y);if(s){const u=addUnit('marid',c.owner,s[0],s[1],null)}}
+ draw()}
+function freeNear(x,y){if(!unitAt(x,y))return[x,y];for(const [a,b] of nb(x,y)){if(!unitAt(a,b)&&isLand(T(a,b)))return[a,b]}return null}
+
+/* ---------- movement & combat ---------- */
+function stats(u){const b=UT[u.type];const t=T(u.x,u.y);const p=G.players[u.owner];
+ if(!isLand(t)&&u.type!=='marid'){const war=has(p,'shipyards');return{a:war?2:1,d:war?2:1,m:(war?3:2)+(p.fac==='oman'?1:0),r:2,boat:1}}
+ let r=b.r;if(u.type==='archer'&&p.fac==='maghreb'&&t.t==='mount')r=3;return{a:b.a,d:b.d,m:b.m,r,boat:0}}
+function passable(pi,x,y,u){const t=T(x,y);const p=G.players[pi];
+ if(t.t==='mount')return has(p,'climbing');if(t.t==='water')return has(p,'sailing')&&u.type!=='caravan';if(t.t==='ocean')return has(p,'navigation')&&u.type!=='caravan';return true}
+function atPeace(a,b){return a!==b&&a>=0&&b>=0&&G.players[a].rel[b]==='peace'}
+function moves(u){const res=new Map();if(u.moved)return res;const s=stats(u);const pi=u.owner;
+ const enemyAdj=(x,y)=>nb(x,y).some(([a,b])=>{const e=unitAt(a,b);return e&&e.owner!==pi&&!atPeace(pi,e.owner)});
+ const st=[[u.x,u.y,s.m]];const best=new Map([[u.x+','+u.y,s.m]]);
+ while(st.length){const [x,y,m]=st.shift();for(const [a,b] of nb(x,y)){if(!passable(pi,a,b,u))continue;const o=unitAt(a,b);if(o)continue;
+   const ot=ownerOfTile(a,b);if(ot>=0&&atPeace(pi,ot)&&T(a,b).city==null&&false)continue;
+   const t=T(a,b),ft=T(x,y);let left=m-1;
+   if(t.t==='palm'||t.t==='mount')left=0;if(t.t==='dune'&&!(u.type==='rider'&&G.players[pi].fac==='najd'))left=0;
+   if(isLand(ft)!==isLand(t))left=0;if(enemyAdj(a,b))left=0;
+   const k=a+','+b;if((best.get(k)??-1)>=left)continue;best.set(k,left);res.set(k,[a,b]);if(left>0)st.push([a,b,left])}}
+ return res}
+function targets(u){const out=[];if(u.att||UT[u.type].a===0&&u.type!=='poet')return out;const s=stats(u);
+ if(u.type==='poet'){for(const [a,b] of nb(u.x,u.y)){const e=unitAt(a,b);if(e&&e.owner!==u.owner&&!atPeace(u.owner,e.owner)&&e.type!=='marid')out.push([a,b])}return out}
+ for(const e of G.units){if(e.owner===u.owner)continue;if(dist(u.x,u.y,e.x,e.y)<=s.r&&seen(u.owner,e.x,e.y))out.push([e.x,e.y])}return out}
+function defBonus(e){const t=T(e.x,e.y),p=G.players[e.owner];const c=cityAt(e.x,e.y);
+ if(c&&c.owner===e.owner)return c.wall?4:1.5;if(t.t==='mount'&&has(p,'climbing'))return 1.5;if(t.t==='palm'&&has(p,'archery'))return 1.5;if(!isLand(t)&&has(p,'navigation'))return 1.5;return 1}
+function forecast(u,e){const su=stats(u),se=stats(e);const af=su.a*(u.hp/UT[u.type].hp),df=se.d*(e.hp/UT[e.type].hp)*defBonus(e);const tot=af+df||1;
+ const dmg=Math.round(af/tot*su.a*4.5);const back=(e.hp-dmg>0&&dist(u.x,u.y,e.x,e.y)<=se.r)?Math.round(df/tot*se.d*4.5):0;return{dmg,back}}
+async function attack(u,e){
+ if(atPeace(u.owner,e.owner))breakPeace(u.owner,e.owner,e);
+ if(u.type==='poet'){e.owner=u.owner;e.home=null;e.moved=true;e.att=true;u.att=true;u.moved=true;sfx('verse');note(facOf(u.owner).n+' poet won over a '+UT[e.type].n);reveal(u.owner);return}
+ const f=forecast(u,e);e.hp-=f.dmg;u.att=true;if(!UT[u.type].esc)u.moved=true;sfx('hit');
+ flash(e.x,e.y,'-'+f.dmg);
+ if(e.hp<=0){G.units=G.units.filter(z=>z!==e);G.players[u.owner].kills++;sfx('kill');
+  if(e.type==='caravan'){G.players[u.owner].din+=3;note(facOf(u.owner).n+' raided a caravan, +3 dinars')}
+  if(dist(u.x,u.y,e.x,e.y)===1&&UT[u.type].r<=1&&!stats(u).boat&&passable(u.owner,e.x,e.y,u)&&!unitAt(e.x,e.y)){u.x=e.x;u.y=e.y}
+  if(UT[u.type].per)u.att=false}
+ else if(f.back>0){u.hp-=f.back;flash(u.x,u.y,'-'+f.back);if(u.hp<=0){G.units=G.units.filter(z=>z!==u);G.players[e.owner].kills++}}
+ reveal(u.owner)}
+function breakPeace(a,b,victim){G.players[a].rel[b]='war';G.players[b].rel[a]='war';
+ const c=victim&&cityAt(victim.x,victim.y);
+ if(c&&c.owner===a){G.players[a].bad=10;G.players.forEach((p,i)=>{if(i!==a){p.rel[a]='war';G.players[a].rel[i]='war'}});note(facOf(a).n+' broke guest right. Every kingdom turns against them for 10 turns.');sfx('bad')}
+ else note(facOf(a).n+' broke the peace with '+facOf(b).n)}
+function canCapture(u){if(u.moved||u.att||u.type==='caravan'||stats(u).boat)return null;const c=cityAt(u.x,u.y);if(!c||c.owner===u.owner)return null;if(c.owner>=0&&atPeace(u.owner,c.owner))return null;return c}
+function capture(u){const c=canCapture(u);if(!c)return;const old=c.owner;u.moved=u.att=true;
+ if(old<0){c.owner=u.owner;c.name=nextName(u.owner);claim(c);note(facOf(u.owner).n+' founded '+c.name)}
+ else{c.owner=u.owner;G.units.forEach(z=>{if(z.home===c.id)z.home=null});note(facOf(u.owner).n+' took '+c.name+' from '+facOf(old).n);
+  const lost=G.players[old].techs.filter(t=>!has(G.players[u.owner],t)&&canResearch(u.owner,t));
+  if(lost.length){const t=pick(lost);G.players[u.owner].techs.push(t);if(t==='astronomy')G.players[u.owner].exp.fill(1);note('Translation: '+facOf(u.owner).n+' learned '+TECH[t].n+' from the scholars of '+c.name)}
+  if(!G.cities.some(z=>z.owner===old)){G.players[old].alive=false;G.units=G.units.filter(z=>z.owner!==old);note(facOf(old).n+' has fallen')}}
+ claim(c);reveal(u.owner);sfx('level')}
+async function moveUnit(u,x,y){u.x=x;u.y=y;u.moved=true;sfx('move');const t=T(x,y);
+ if(t.ruin){t.ruin=false;await ruin(u)}
+ if(u.type==='caravan'){const c=cityAt(x,y);if(c&&c.owner>=0&&c.id!==u.home&&!(c.owner!==u.owner&&!atPeace(u.owner,c.owner))){
+   const h=cityById(u.home);if(h&&!G.roads.some(r=>(r.a===h.id&&r.b===c.id)||(r.a===c.id&&r.b===h.id))){G.roads.push({a:h.id,b:c.id});G.units=G.units.filter(z=>z!==u);sfx('road');note('Caravan road opened: '+h.name+' to '+c.name)}}}
+ reveal(u.owner)}
+async function ruin(u){const p=G.players[u.owner];const human=p.human&&u.owner===G.cur;const roll=Math.random();
+ if(roll<.16){if(human){await new Promise(res=>queue.push(()=>choose('A brass lamp','Your '+UT[u.type].n+' found a lamp in the ruins. Rub it and make one wish.',[
+  {n:'A great city',d:'Your capital gains 2 levels',f:()=>{const c=G.cities.find(z=>z.owner===u.owner&&z.cap)||G.cities.find(z=>z.owner===u.owner);if(c)addPop(c,(c.level+1)+(c.level+2));res()}},
+  {n:'A Marid',d:'A jinn giant appears beside you',f:()=>{const s=freeNear(u.x,u.y);if(s)addUnit('marid',u.owner,s[0],s[1],null);res()}},
+  {n:'The far sight',d:'See the whole map',f:()=>{p.exp.fill(1);res()}}])));flushQueue()}
+  else{const s=freeNear(u.x,u.y);if(s)addUnit('marid',u.owner,s[0],s[1],null)}return}
+ if(roll<.4){p.din+=10;msgR(human,'The ruins held 10 dinars.')}
+ else if(roll<.6){const opts=Object.keys(TECH).filter(t=>canResearch(u.owner,t));if(opts.length){const t=pick(opts);p.techs.push(t);if(t==='astronomy')p.exp.fill(1);msgR(human,'Old books in the ruins taught you '+TECH[t].n+'.')}else{p.din+=10;msgR(human,'The ruins held 10 dinars.')}}
+ else if(roll<.8){for(let y=u.y-4;y<=u.y+4;y++)for(let x=u.x-4;x<=u.x+4;x++)if(inb(x,y))p.exp[y*G.n+x]=1;msgR(human,'A map in the ruins showed the land around.')}
+ else{const s=freeNear(u.x,u.y);if(s&&!(s[0]===u.x&&s[1]===u.y)){addUnit('foot',u.owner,s[0],s[1],null);msgR(human,'A band of nomads joined you.')}else{p.din+=10;msgR(human,'The ruins held 10 dinars.')}}}
+function msgR(h,t){if(h)toast(t);sfx('coin')}
+
+/* ---------- turns ---------- */
+function startTurn(){const pi=G.cur,p=G.players[pi];
+ G.units.forEach(u=>{if(u.owner!==pi)return;if(u.rest&&u.hp<UT[u.type].hp){const own=ownerOfTile(u.x,u.y)===pi;u.hp=Math.min(UT[u.type].hp,u.hp+(own?4:2)+(has(p,'medicine')?2:0))}u.moved=false;u.att=false;u.rest=true});
+ p.din+=income(pi)+(!p.human&&G.diff===2?2:0)-(!p.human&&G.diff===0&&G.turn%2?1:0);if(p.din<0)p.din=0;if(p.bad>0)p.bad--;reveal(pi)}
+function endUnitTurnFlags(){G.units.forEach(u=>{if(u.owner===G.cur&&(u.moved||u.att))u.rest=false})}
+async function endTurn(){if(busy||G.over)return;endUnitTurnFlags();sel=null;hl=null;await advance()}
+async function advance(){
+ busy=true;
+ for(;;){
+  let next=G.cur+1;if(next>=G.players.length){next=0;G.turn++;}
+  G.cur=next;
+  if(checkOver())break;
+  const p=P();if(!p.alive)continue;
+  startTurn();
+  if(p.human){busy=false;save();if(G.players.filter(q=>q.human&&q.alive).length>1)passScreen();else{draw();toast('Turn '+G.turn)}break}
+  draw();await aiTurn(G.cur);endUnitTurnFlags();
+ }
+ busy=false;draw()}
+function checkOver(){const alive=G.players.map((p,i)=>i).filter(i=>G.players[i].alive);
+ const humansAlive=alive.filter(i=>G.players[i].human);
+ if(alive.length<=1||(G.mode==='score'&&G.turn>G.maxTurn)||(humansAlive.length===0&&!G.test)||(G.test&&G.turn>G.testMax)){G.over=true;gameOver();return true}return false}
+
+/* ---------- AI ---------- */
+const AIPRI=['herding','archery','riding','climbing','sailing','trade','irrigation','smithing','scholarship','coinage','poetry','terracing','faris','navigation','gardens','manjaniq','caravanserai','medicine','shipyards','algebra','astronomy'];
+async function aiTurn(pi){const p=G.players[pi];const vis=()=>G.players.some((q,i)=>q.human&&seen(i,0,0)!==undefined);
+ const watch=(x,y)=>G.players.some((q,i)=>q.human&&q.alive&&seen(i,x,y));
+ // peace logic
+ p.met.forEach(o=>{if(!G.players[o].alive)return;if(p.rel[o]==='peace'&&!G.players[o].human){/* ai-ai peace stays */}
+  if(p.rel[o]==='peace'&&strength(pi)>strength(o)*2.2&&Math.random()<.06)breakPeace(pi,o,null)});
+ // harvest
+ const myC=G.cities.filter(c=>c.owner===pi);
+ for(const c of myC){for(let y=c.y-c.rad;y<=c.y+c.rad;y++)for(let x=c.x-c.rad;x<=c.x+c.rad;x++){if(!inb(x,y))continue;const R=canHarvest(pi,x,y);if(R&&p.din>=R.c+(G.turn<3?0:1))harvest(pi,x,y)}}
+ // research
+ for(const t of AIPRI){if(canResearch(pi,t)){const c=techCost(pi,t);if(p.din>=c+2&&Math.random()<.7){research(pi,t)}break}}
+ // units act
+ const mine=()=>G.units.filter(u=>u.owner===pi);
+ for(const u of mine().slice()){if(!G.units.includes(u))continue;
+  if(canCapture(u)){capture(u);if(watch(u.x,u.y)){draw();await sleep(140)}continue}
+  await aiAct(u,watch);
+  if(!G.units.includes(u))continue;
+  if(!u.att){const tg=bestTarget(u);if(tg){await attack(u,tg);if(watch(u.x,u.y)){draw();await sleep(140)}}}}
+ // train
+ for(const c of G.cities.filter(c=>c.owner===pi)){if(unitAt(c.x,c.y)||cityUnits(c)>=c.level+1)continue;
+  const opts=TRAIN.filter(k=>(!UT[k].t||has(p,UT[k].t))&&UT[k].c<=p.din);if(!opts.length)continue;
+  let k='foot';const threat=G.units.some(e=>e.owner!==pi&&!atPeace(pi,e.owner)&&dist(e.x,e.y,c.x,c.y)<=3);
+  const prefs=threat?['blade','guard','archer','foot']:['faris','manjaniq','blade','rider','archer','foot'];
+  if(opts.includes('caravan')&&Math.random()<.18&&!threat)k='caravan';else if(opts.includes('poet')&&Math.random()<.12)k='poet';else{for(const q of prefs)if(opts.includes(q)&&Math.random()<.7){k=q;break}if(!opts.includes(k))k=opts[0]}
+  if(p.din>=UT[k].c&&(p.din-UT[k].c>=2||G.turn<6||threat)){p.din-=UT[k].c;const u=addUnit(k,pi,c.x,c.y,c.id)}}
+}
+function strength(pi){return G.units.filter(u=>u.owner===pi).reduce((s,u)=>s+UT[u.type].a+UT[u.type].d,0)+G.cities.filter(c=>c.owner===pi).length*3}
+function bestTarget(u){let best=null,bs=-1;for(const [x,y] of targets(u)){const e=unitAt(x,y);if(!e)continue;if(atPeace(u.owner,e.owner))continue;
+  if(u.type==='poet'){const v=UT[e.type].c+3;if(v>bs){bs=v;best=e}continue}
+  const f=forecast(u,e);let v=f.dmg-f.back*.8+(f.dmg>=e.hp?8:0)+(e.type==='caravan'?4:0);if(v>bs&&(f.back<u.hp||f.dmg>=e.hp)){bs=v;best=e}}return bs>0?best:null}
+function pathDist(pi,u,sx,sy){const d=new Map([[sx+','+sy,0]]);const q=[[sx,sy]];while(q.length){const [x,y]=q.shift();const k=d.get(x+','+y);if(k>18)continue;
+ for(const [a,b] of nb(x,y)){const kk=a+','+b;if(d.has(kk))continue;if(!passable(pi,a,b,u))continue;d.set(kk,k+1);q.push([a,b])}}return d}
+async function aiAct(u,watch){if(u.moved)return;const pi=u.owner;
+ // caravan
+ let goal=null;
+ if(u.type==='caravan'){const h=cityById(u.home);const cs=G.cities.filter(c=>c.owner>=0&&c.id!==u.home&&(c.owner===pi||atPeace(pi,c.owner))&&!G.roads.some(r=>(r.a===u.home&&r.b===c.id)||(r.b===u.home&&r.a===c.id)));
+  if(!cs.length)return;cs.sort((a,b)=>dist(a.x,a.y,u.x,u.y)-dist(b.x,b.y,u.x,u.y));goal=[cs[0].x,cs[0].y]}
+ else{
+  // defend home if threatened
+  const home=u.home&&cityById(u.home);
+  if(home&&home.owner===pi&&u.x===home.x&&u.y===home.y&&G.units.some(e=>e.owner!==pi&&!atPeace(pi,e.owner)&&dist(e.x,e.y,home.x,home.y)<=2)&&u.type!=='rider')return;
+  const cand=[];
+  const grace=[12,6,0][G.diff??1];const spare=o=>o>=0&&G.players[o].human&&G.turn<grace;
+  G.cities.forEach(c=>{if(c.owner===pi)return;if(c.owner>=0&&atPeace(pi,c.owner))return;if(spare(c.owner))return;const w=c.owner<0?3:(c.cap?2.2:2.6);cand.push([c.x,c.y,w])});
+  G.tiles.forEach((t,i)=>{if(t.ruin)cand.push([i%G.n,Math.floor(i/G.n),3.5])});
+  G.units.forEach(e=>{if(e.owner!==pi&&!atPeace(pi,e.owner)&&!spare(e.owner))cand.push([e.x,e.y,4])});
+  if(u.type==='poet'){cand.length=0;G.units.forEach(e=>{if(e.owner!==pi&&!atPeace(pi,e.owner))cand.push([e.x,e.y,1])})}
+  const d=pathDist(pi,u,u.x,u.y);let bs=1e9;
+  for(const [x,y,w] of cand){const k=d.get(x+','+y);if(k==null)continue;const s=k*w+Math.random();if(s<bs){bs=s;goal=[x,y]}}
+ }
+ if(!goal){const m=[...moves(u).values()];if(m.length){const [x,y]=pick(m);await moveUnit(u,x,y);if(watch(x,y)){draw();await sleep(120)}}return}
+ const gd=pathDist(pi,u,goal[0],goal[1]);const cur=gd.get(u.x+','+u.y)??99;let best=null,bv=cur;
+ for(const [x,y] of moves(u).values()){let v=gd.get(x+','+y)??99;if(T(x,y).ruin)v-=1;if(v<bv){bv=v;best=[x,y]}}
+ if(best){await moveUnit(u,best[0],best[1]);if(watch(best[0],best[1])){draw();await sleep(120)}}}
+
+/* ---------- drawing ---------- */
+const TW=64,TH=32,DEP=9;
+function iso(x,y){return[(x-y)*TW/2+G.n*TW/2,(x+y)*TH/2+40]}
+function shade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=Math.max(0,Math.min(255,Math.round(r*f)));g=Math.max(0,Math.min(255,Math.round(g*f)));b=Math.max(0,Math.min(255,Math.round(b*f)));return'#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+function tileSVG(x,y,viewer){const t=T(x,y);const [cx,cy]=iso(x,y);const ex=seen(viewer,x,y);
+ const top=`${cx},${cy-TH/2} ${cx+TW/2},${cy} ${cx},${cy+TH/2} ${cx-TW/2},${cy}`;
+ if(!ex)return`<g><polygon points="${cx-TW/2},${cy} ${cx},${cy+TH/2} ${cx},${cy+TH/2+DEP} ${cx-TW/2},${cy+DEP}" fill="#2c3d3f"/><polygon points="${cx+TW/2},${cy} ${cx},${cy+TH/2} ${cx},${cy+TH/2+DEP} ${cx+TW/2},${cy+DEP}" fill="#223133"/><polygon class="tl" data-x="${x}" data-y="${y}" points="${top}" fill="#3b5154" stroke="#33484b" stroke-width=".8"/></g>`;
+ const col=TCOL[t.t];const wet=!isLand(t);const d=wet?3:DEP;
+ let s=`<polygon points="${cx-TW/2},${cy} ${cx},${cy+TH/2} ${cx},${cy+TH/2+d} ${cx-TW/2},${cy+d}" fill="${col[1]}"/><polygon points="${cx+TW/2},${cy} ${cx},${cy+TH/2} ${cx},${cy+TH/2+d} ${cx+TW/2},${cy+d}" fill="${col[2]}"/>`;
+ const own=t.own!=null?cityById(t.own):null;const oc=own&&own.owner>=0?FAC[G.players[own.owner].fac].c:null;
+ s+=`<polygon class="tl" data-x="${x}" data-y="${y}" points="${top}" fill="${col[0]}" stroke="${oc||shade(col[0],.88)}" stroke-width="${oc?2.2:.8}" ${oc?'stroke-opacity=".85"':''}/>`;
+ if(t.t==='dune')s+=`<path d="M${cx-18} ${cy+3} q10 -9 20 -2 q8 -6 16 1" fill="none" stroke="${col[1]}" stroke-width="2.2" stroke-linecap="round"/>`;
+ if(t.t==='water'||t.t==='ocean')s+=`<path d="M${cx-10} ${cy-2} q4 -3 8 0 t8 0 M${cx-2} ${cy+5} q4 -3 8 0" fill="none" stroke="#bfeff0" stroke-opacity=".5" stroke-width="1.4"/>`;
+ if(t.b==='farm')s+=`<path d="M${cx-16} ${cy} L${cx} ${cy-8} M${cx-10} ${cy+3} L${cx+6} ${cy-5} M${cx-4} ${cy+6} L${cx+12} ${cy-2}" stroke="#7a9a2e" stroke-width="3" stroke-linecap="round"/>`;
+ return`<g>${s}</g>`}
+function palm(cx,cy,k=1){return`<g transform="translate(${cx} ${cy}) scale(${k})"><ellipse cx="2" cy="1" rx="7" ry="2.5" fill="#000" opacity=".18"/><path d="M-1 0 q1 -12 3 -20 l2 0 q-1 8 -2 20z" fill="#7a5530"/><path d="M3 -20 q-10 -4 -14 3 q6 -5 14 -2 q-9 -7 -16 -4 q9 -4 16 1 q3 -8 12 -8 q-7 3 -10 8 q9 -3 14 4 q-8 -4 -14 -2 q7 2 9 9 q-5 -6 -9 -7z" fill="#3f8a3c"/><path d="M3 -20 q6 -6 12 -4 q-6 1 -9 5z" fill="#5fb050"/></g>`}
+function mountain(cx,cy){return`<g transform="translate(${cx} ${cy})"><path d="M-22 6 L-6 -22 L4 -8 L10 -16 L24 6z" fill="#a8734b"/><path d="M-6 -22 L-2 6 L-22 6z" fill="#8a5c3b"/><path d="M10 -16 L12 6 L4 -8z" fill="#8a5c3b"/><path d="M-6 -22 L-10 -14 L-6 -15 L-3 -12z" fill="#f4e4c4"/></g>`}
+function cityG(c,cx,cy){const lvl=c.level;const fc=c.owner>=0?FAC[G.players[c.owner].fac].c:'#9a8a70';let s=`<ellipse cx="${cx}" cy="${cy+4}" rx="24" ry="9" fill="#000" opacity=".15"/>`;
+ if(c.owner<0){s+=`<path d="M${cx-16} ${cy+4} L${cx-6} ${cy-12} L${cx+4} ${cy+4}z" fill="#d8c39a"/><path d="M${cx-6} ${cy-12} L${cx+4} ${cy+4} L${cx-2} ${cy+4}z" fill="#b8a07a"/><path d="M${cx+2} ${cy+6} L${cx+10} ${cy-6} L${cx+18} ${cy+6}z" fill="#c9a97e"/><path d="M${cx-8} ${cy+4} L${cx-6} ${cy-2} L${cx-4} ${cy+4}z" fill="#5b3b25"/>`;return s}
+ const blocks=[[-12,0,12,14],[4,-2,12,18],[-4,6,12,10],[14,6,10,10],[-22,6,10,10],[-6,-10,10,10]].slice(0,Math.min(6,1+lvl));
+ blocks.forEach(([dx,dy,w,h])=>{const x=cx+dx,y=cy+dy;s+=`<rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" fill="#f0e2c4"/><rect x="${x}" y="${y-h}" width="${w/2}" height="${h}" fill="#d6c3a0"/><rect x="${x-w/2}" y="${y-h}" width="${w}" height="2.5" fill="${fc}"/>`});
+ s+=`<path d="M${cx-1} ${cy-16} q0 -13 9 -15 q9 2 9 15z" fill="${lvl>=3?'#e8b53e':'#e9d7b0'}"/><rect x="${cx+7}" y="${cy-34}" width="2" height="5" fill="#8a6a3a"/>`;
+ if(lvl>=4)s+=`<rect x="${cx-19}" y="${cy-30}" width="5" height="22" fill="#efe0c0"/><path d="M${cx-20} ${cy-30} l3.5 -6 l3.5 6z" fill="${fc}"/>`;
+ if(c.wall)s+=`<path d="M${cx-26} ${cy+4} L${cx} ${cy+16} L${cx+26} ${cy+4}" fill="none" stroke="#b39561" stroke-width="5"/><path d="M${cx-26} ${cy+4} L${cx} ${cy+16} L${cx+26} ${cy+4}" fill="none" stroke="#d9c08c" stroke-width="2" stroke-dasharray="3 3"/>`;
+ if(c.garden)s+=palm(cx+18,cy+10,.6)+palm(cx-18,cy+10,.6);
+ return s}
+function cityLabel(c,cx,cy){if(c.owner<0)return'';const fc=FAC[G.players[c.owner].fac].c;const w=Math.max(40,c.name.length*6.2+22);
+ return`<g transform="translate(${cx} ${cy+24})"><rect x="${-w/2}" y="-8" width="${w}" height="16" rx="5" fill="#2a1c14" opacity=".85"/><circle cx="${-w/2+8}" cy="0" r="5" fill="${fc}"/><text x="${-w/2+16}" y="4" font-size="10" font-weight="700" fill="#f6ead2" font-family="Rubik">${esc(c.name)} ${c.level}</text>${c.cap?`<text x="${w/2-9}" y="4" font-size="10" fill="#f2b134">★</text>`:''}</g>`}
+function unitG(u,cx,cy){const fc=FAC[G.players[u.owner].fac].c;const dk=shade(fc,.7);const st=stats(u);let s=`<ellipse cx="${cx}" cy="${cy+3}" rx="11" ry="4" fill="#000" opacity=".25"/>`;
+ const y0=cy-2;
+ if(st.boat){s+=`<path d="M${cx-15} ${y0-2} q15 10 30 0 l-4 6 q-11 5 -22 0z" fill="#7a4b28"/><path d="M${cx} ${y0-4} L${cx} ${y0-30} L${cx+14} ${y0-6}z" fill="#f3e6c8"/><path d="M${cx} ${y0-30} L${cx-2} ${y0-4}" stroke="#5a3a20" stroke-width="1.6"/><rect x="${cx-6}" y="${y0-9}" width="6" height="5" fill="${fc}"/>`}
+ else if(u.type==='rider'||u.type==='caravan'||u.type==='faris'){
+  const body=u.type==='faris'?'#5a3a28':'#c8935a';
+  s+=u.type==='faris'?`<path d="M${cx-11} ${y0-12} q8 -4 18 -1 l5 -6 l3 2 l-3 8 l0 10 l-3 0 l-1 -7 h-12 l-1 7 h-3 l0 -8 q-3 -2 -3 -5z" fill="${body}"/>`:`<path d="M${cx-12} ${y0-10} q2 -7 8 -8 q4 -7 10 -1 q2 0 5 -4 l3 1 q1 4 -3 7 l-2 4 l0 11 h-3 l-1 -8 h-10 l-1 8 h-3 l0 -9 q-3 1 -3 -1z" fill="${body}"/>`;
+  if(u.type==='caravan')s+=`<rect x="${cx-9}" y="${y0-20}" width="7" height="7" rx="1.5" fill="${fc}"/><rect x="${cx-1}" y="${y0-21}" width="7" height="8" rx="1.5" fill="#e9d7b0"/>`;
+  else s+=`<rect x="${cx-4}" y="${y0-27}" width="7" height="10" rx="2" fill="${fc}"/><circle cx="${cx-0.5}" cy="${y0-30}" r="3.4" fill="#c98f63"/><path d="M${cx-4} ${y0-31} q3.5 -4 7 0" fill="#f3ead6"/>${u.type==='faris'?`<path d="M${cx+4} ${y0-22} L${cx+16} ${y0-38}" stroke="#d9d0c0" stroke-width="1.6"/>`:''}`}
+ else if(u.type==='marid'){s+=`<path d="M${cx-4} ${y0} q-8 -6 0 -12 q-10 -4 -2 -10" fill="none" stroke="#7fd3e8" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="M${cx-10} ${y0-18} q10 -8 20 0 l-2 14 q-8 4 -16 0z" fill="#3c86c9"/><circle cx="${cx}" cy="${y0-27}" r="7" fill="#4a9be0"/><path d="M${cx-7} ${y0-29} q7 -9 14 0" fill="#f2b134"/><rect x="${cx-12}" y="${y0-19}" width="24" height="4" rx="2" fill="${fc}"/><circle cx="${cx-2.5}" cy="${y0-27}" r="1.2" fill="#fff"/><circle cx="${cx+2.5}" cy="${y0-27}" r="1.2" fill="#fff"/>`}
+ else if(u.type==='manjaniq'){s+=`<path d="M${cx-12} ${y0} L${cx-6} ${y0-16} L${cx} ${y0} M${cx-6} ${y0-16} L${cx+14} ${y0-28}" stroke="#7a5530" stroke-width="3" fill="none"/><rect x="${cx-14}" y="${y0-3}" width="20" height="4" fill="#5a3a20"/><circle cx="${cx+14}" cy="${y0-28}" r="3" fill="#bbb"/><rect x="${cx+4}" y="${y0-10}" width="6" height="8" fill="${fc}"/>`}
+ else{const robe=u.type==='poet'?'#f3ead6':fc;
+  s+=`<path d="M${cx-7} ${y0} L${cx-5} ${y0-16} q5 -3 10 0 L${cx+7} ${y0}z" fill="${robe}"/><path d="M${cx} ${y0-16} L${cx+7} ${y0} L${cx+1} ${y0}z" fill="${u.type==='poet'?'#d8cbb0':dk}"/><circle cx="${cx}" cy="${y0-20}" r="4.2" fill="#c98f63"/>`;
+  s+=u.type==='poet'?`<path d="M${cx-5} ${y0-21} q5 -7 10 0z" fill="${fc}"/><rect x="${cx+5}" y="${y0-14}" width="6" height="8" fill="#e9c46a"/>`:`<path d="M${cx-4.5} ${y0-21} q4.5 -6 9 0" fill="#f3ead6"/><rect x="${cx-5}" y="${y0-21}" width="10" height="2" fill="${dk}"/>`;
+  if(u.type==='foot')s+=`<path d="M${cx+8} ${y0+2} L${cx+8} ${y0-30}" stroke="#7a5530" stroke-width="1.8"/><path d="M${cx+6.5} ${y0-30} L${cx+8} ${y0-35} L${cx+9.5} ${y0-30}z" fill="#ddd"/>`;
+  if(u.type==='archer')s+=`<path d="M${cx+7} ${y0-24} q8 10 0 20" fill="none" stroke="#7a5530" stroke-width="1.8"/><path d="M${cx+7} ${y0-24} L${cx+7} ${y0-4}" stroke="#eee" stroke-width=".7"/>`;
+  if(u.type==='guard')s+=`<ellipse cx="${cx-6}" cy="${y0-9}" rx="6.5" ry="8.5" fill="#b38c4a" stroke="${dk}" stroke-width="1.6"/><circle cx="${cx-6}" cy="${y0-9}" r="2" fill="${fc}"/>`;
+  if(u.type==='blade')s+=`<path d="M${cx+6} ${y0-8} q10 -10 6 -24" fill="none" stroke="#e6e6ea" stroke-width="2.4" stroke-linecap="round"/><rect x="${cx+4}" y="${y0-9}" width="5" height="2" fill="#c9a227"/>`}
+ const hpMax=UT[u.type].hp;const done=u.owner===G.cur&&G.players[u.owner].human&&u.moved&&(u.att||targets(u).length===0);
+ s+=`<g transform="translate(${cx+12} ${cy-26})"><rect x="-7" y="-7" width="15" height="13" rx="4" fill="${u.hp<hpMax?'#e0523a':'#2a1c14'}"/><text x="0.5" y="3" font-size="9" font-weight="700" fill="#fff" text-anchor="middle" font-family="Rubik">${u.hp}</text></g>`;
+ return`<g opacity="${done?.6:1}">${s}</g>`}
+function ruinG(cx,cy){return`<g transform="translate(${cx} ${cy})"><ellipse cx="0" cy="3" rx="13" ry="4" fill="#000" opacity=".15"/><path d="M-11 2 v-14 q0 -9 9 -10 h4 q9 1 9 10 v14 h-5 v-12 q0 -4 -6 -5 q-6 1 -6 5 v12z" fill="#cbb48a"/><path d="M3 2 v-12 q0 -4 -4 -5 l1 -3 q8 1 8 8 v12z" fill="#a8916a"/><circle cx="7" cy="-1" r="2" fill="#e9c46a"/></g>`}
+function draw(){if(!G)return;const viewer=viewerIdx();const n=G.n;const W=n*TW+20,H=n*TH+90;const svg=$('map');
+ svg.setAttribute('viewBox',`-10 0 ${W} ${H}`);const ww=$('mapWrap').clientWidth;svg.style.width=Math.max(ww,ww*zoom)+'px';
+ let base='',obj=[];
+ for(let s=0;s<2*n-1;s++)for(let y=0;y<n;y++){const x=s-y;if(x<0||x>=n)continue;base+=tileSVG(x,y,viewer)}
+ const rl=[];G.roads.forEach(r=>{const a=cityById(r.a),b=cityById(r.b);if(!a||!b)return;if(!seen(viewer,a.x,a.y)&&!seen(viewer,b.x,b.y))return;const [x1,y1]=iso(a.x,a.y),[x2,y2]=iso(b.x,b.y);rl.push(`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#7a4b28" stroke-width="4" stroke-dasharray="2 6" stroke-linecap="round" opacity=".8"/>`)});
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){if(!seen(viewer,x,y))continue;const t=T(x,y);const [cx,cy]=iso(x,y);const d=x+y;let s='';
+  if(t.t==='mount')s+=mountain(cx,cy+2);if(t.t==='palm')s+=palm(cx-9,cy+2,.8)+palm(cx+9,cy+5,.9);
+  if(t.r)s+=resG(t.r,cx,cy,t.t);if(t.b==='terrace')s+=`<path d="M${cx-14} ${cy+2} h28 M${cx-10} ${cy-4} h20 M${cx-6} ${cy-10} h12" stroke="#6f8f2e" stroke-width="3"/>`;
+  if(t.ruin)s+=ruinG(cx,cy);const c=t.city!=null?cityById(t.city):null;if(c)s+=cityG(c,cx,cy);
+  if(s)obj.push([d,0,s]);if(c)obj.push([d+.5,2,cityLabel(c,cx,cy)])}
+ G.units.forEach(u=>{if(!seen(viewer,u.x,u.y))return;const [cx,cy]=iso(u.x,u.y);obj.push([u.x+u.y+.3,1,unitG(u,cx,cy)])});
+ obj.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ let hls='';if(hl){hl.mv.forEach(([x,y])=>{const [cx,cy]=iso(x,y);hls+=`<ellipse cx="${cx}" cy="${cy}" rx="7" ry="3.5" fill="#fff" opacity=".85"/>`});
+  hl.at.forEach(([x,y])=>{const [cx,cy]=iso(x,y);hls+=`<polygon points="${cx},${cy-TH/2+3} ${cx+TW/2-5},${cy} ${cx},${cy+TH/2-3} ${cx-TW/2+5},${cy}" fill="none" stroke="#ff4a2e" stroke-width="3"/>`})}
+ let sl='';if(sel){const [cx,cy]=iso(sel.x,sel.y);sl=`<polygon points="${cx},${cy-TH/2} ${cx+TW/2},${cy} ${cx},${cy+TH/2} ${cx-TW/2},${cy}" fill="#fff" fill-opacity=".18" stroke="#f2b134" stroke-width="2.6"/>`}
+ svg.innerHTML=`<g>${base}</g><g pointer-events="none">${sl}${rl.join('')}${obj.map(o=>o[2]).join('')}${hls}</g><g id="fx" pointer-events="none"></g>`;
+ hud();panel()}
+function resG(r,cx,cy,tt){const R={dates:`<g transform="translate(${cx+6} ${cy+6})"><circle r="3" fill="#8a3b1c"/><circle cx="4" cy="1" r="3" fill="#a5481f"/><circle cx="2" cy="-3" r="3" fill="#7a3216"/></g>`,
+ camels:`<path d="M${cx-9} ${cy+2} q2 -6 6 -7 q3 -6 8 -1 q2 0 4 -3 l2 1 q0 3 -2 5 l-1 3 l0 8 h-2 l-1 -6 h-8 l-1 6 h-2 l0 -7 q-2 1 -3 -2z" fill="#b9814a"/>`,
+ fish:`<path d="M${cx-8} ${cy} q8 -7 14 0 q-6 7 -14 0z M${cx+6} ${cy} l5 -4 v8z" fill="#f2f0dc" opacity=".9"/>`,
+ crops:`<g stroke="#c99a2e" stroke-width="2" stroke-linecap="round"><path d="M${cx-8} ${cy+6} v-10 M${cx-3} ${cy+8} v-12 M${cx+2} ${cy+6} v-10 M${cx+7} ${cy+8} v-11"/></g><g fill="#e2b84a"><ellipse cx="${cx-8}" cy="${cy-5}" rx="2" ry="3.5"/><ellipse cx="${cx-3}" cy="${cy-5}" rx="2" ry="3.5"/><ellipse cx="${cx+2}" cy="${cy-5}" rx="2" ry="3.5"/><ellipse cx="${cx+7}" cy="${cy-4}" rx="2" ry="3.5"/></g>`,
+ incense:`<g transform="translate(${cx+10} ${cy+4})"><path d="M0 0 q-1 -8 2 -12 M2 -8 q4 -2 6 -6 M1 -5 q-4 -2 -6 -5" stroke="#6b4a2a" stroke-width="1.6" fill="none"/><circle cx="8" cy="-14" r="2.4" fill="#8fae5a"/><circle cx="-5" cy="-10" r="2.4" fill="#8fae5a"/><circle cx="3" cy="-13" r="2.4" fill="#a7c46a"/></g>`,
+ pearls:`<g><ellipse cx="${cx}" cy="${cy+1}" rx="8" ry="4" fill="#5b6f74"/><circle cx="${cx}" cy="${cy-1}" r="3.4" fill="#fbf6ee"/><circle cx="${cx-1}" cy="${cy-2}" r="1" fill="#fff"/></g>`};return R[r]||''}
+function flash(x,y,txt){const fx=$('fx');if(!fx)return;const [cx,cy]=iso(x,y);const g=document.createElementNS('http://www.w3.org/2000/svg','text');g.setAttribute('x',cx);g.setAttribute('y',cy-34);g.setAttribute('text-anchor','middle');g.setAttribute('font-size','16');g.setAttribute('font-weight','700');g.setAttribute('fill','#ff5a3c');g.setAttribute('stroke','#2a1c14');g.setAttribute('stroke-width','3');g.setAttribute('paint-order','stroke');g.setAttribute('font-family','Rubik');g.textContent=txt;fx.appendChild(g);setTimeout(()=>g.remove(),700)}
+function viewerIdx(){if(P().human)return G.cur;const h=G.players.findIndex((p,i)=>p.human&&p.alive);return h<0?G.cur:h}
+
+/* ---------- HUD & panel ---------- */
+function hud(){const v=viewerIdx(),p=G.players[v],f=FAC[p.fac];
+ $('fac').querySelector('i').style.background=f.c;$('fac').querySelector('b').textContent=f.n;$('fac').querySelector('small').textContent=f.ar+(p.bad?' · guest right broken '+p.bad:'');
+ $('trn').querySelector('b').textContent=G.mode==='score'?Math.min(G.turn,G.maxTurn)+'/'+G.maxTurn:G.turn;
+ $('din').querySelector('b').textContent=p.din+' +'+income(v);$('scr').querySelector('b').textContent=score(v)}
+function act(label,sub,f,opt={}){return{label,sub,f,...opt}}
+function panel(){const info=$('info'),acts=$('acts');const pi=G.cur,p=P();
+ const mine=p.human&&!busy;
+ $('end').disabled=!mine;$('bTech').disabled=!mine;$('bMajlis').disabled=!mine;$('bNext').disabled=!mine;
+ if(!mine){info.innerHTML=`<div><div class="ttl">${esc(FAC[p.fac].n)} is moving</div><div class="sub">Rival turns</div></div>`;acts.innerHTML='';return}
+ if(!sel){info.innerHTML=`<div><div class="ttl">Your move</div><div class="sub">Tap a unit, a city or a tile. Income ${income(pi)} dinars a turn.</div></div>`;acts.innerHTML='';return}
+ const {x,y}=sel;const t=T(x,y);const list=[];
+ if(!seen(pi,x,y)){info.innerHTML=`<div><div class="ttl">Unexplored</div><div class="sub">Send a unit to see what is here.</div></div>`;acts.innerHTML='';return}
+ const u=unitAt(x,y),c=cityAt(x,y);let ttl=TER[t.t],sub='';
+ if(t.ruin)sub='Ancient ruins: move a unit here to search them. ';
+ if(t.r){const R=RES[t.r];sub+=R.n+(R.t&&!has(p,R.t)?' (needs '+TECH[R.t].n+')':'')+'. '}
+ const oc=ownerOfTile(x,y);if(oc>=0&&!c)sub+='Land of '+FAC[G.players[oc].fac].n+'. ';
+ if(u&&sel.mode!=='city'){const U=UT[u.type],s=stats(u);ttl=(u.owner===pi?'':FAC[G.players[u.owner].fac].n+' ')+(s.boat?(has(G.players[u.owner],'shipyards')?'War dhow':'Dhow')+' ('+U.n+')':U.n);
+  sub=`HP ${u.hp}/${U.hp} · attack ${s.a} · defence ${s.d} · move ${s.m} · range ${s.r}`;
+  if(u.type==='poet')sub='Recite to win over an adjacent enemy. Heals nearby allies each turn they rest.';
+  if(u.type==='caravan')sub='Walk into another city (yours or a friend\'s) to open a road that pays both owners every turn.';
+  if(u.owner===pi){const cc=canCapture(u);if(cc)list.push(act(cc.owner<0?'Found city':'Capture','takes the turn',()=>{capture(u);after()},{hot:1}));
+   if(u.type==='poet'&&!u.att){const near=nb(u.x,u.y).map(([a,b])=>unitAt(a,b)).filter(z=>z&&z.owner===pi&&z.hp<UT[z.type].hp);if(near.length)list.push(act('Heal','+4 nearby',()=>{near.forEach(z=>z.hp=Math.min(UT[z.type].hp,z.hp+4));u.att=true;u.moved=true;sfx('verse');after()}))}
+   if(!u.moved||!u.att)list.push(act('Rest','skip',()=>{u.moved=true;u.att=true;sel=null;hl=null;after()}));
+   if(UT[u.type].c>0)list.push(act('Disband','remove',()=>{G.units=G.units.filter(z=>z!==u);sel=null;hl=null;after()}))}
+  if(c)list.push(act('City','show',()=>{sel={x,y,mode:'city'};hl=null;draw()}))}
+ else if(c){ttl=c.owner<0?'Village':c.name+' · level '+c.level;
+  if(c.owner<0)sub='Move a unit here, then capture it on your next turn to found a city.';
+  else{const f=FAC[G.players[c.owner].fac];sub=(c.owner===pi?'':f.n+' · ')+`Growth ${c.pop}/${c.level+1} · units ${cityUnits(c)}/${c.level+1}`+(c.wall?' · walls':'')+(c.cap?' · capital':'');
+   if(c.owner===pi){const free=!unitAt(x,y)&&cityUnits(c)<c.level+1;
+    TRAIN.forEach(k=>{const U=UT[k];if(U.t&&!has(p,U.t))return;list.push(act(U.n,'',()=>{if(p.din<U.c)return;p.din-=U.c;addUnit(k,pi,x,y,c.id);sfx('coin');after()},{cost:U.c,dis:!free||p.din<U.c}))});
+    if(!free)sub+=unitAt(x,y)?' · move the unit off to train':' · city is full'}}
+  if(u)list.push(act('Unit','show',()=>{sel={x,y,mode:'unit'};selectUnit(u);draw()}))}
+ if(t.r){const R=canHarvest(pi,x,y);if(R)list.unshift(act(RES[t.r].b==='farm'?'Farm':RES[t.r].b==='terrace'?'Terrace':'Harvest','+'+popGain(pi,t.r)+' pop',()=>{if(harvest(pi,x,y)){sfx('coin');after()}},{cost:R.c,dis:p.din<R.c,hot:p.din>=R.c}))}
+ info.innerHTML=`<div><div class="ttl">${esc(ttl)}</div><div class="sub">${esc(sub)}</div></div>`;
+ acts.innerHTML=list.map((a,i)=>`<button class="ab${a.hot?' hot':''}" data-i="${i}" ${a.dis?'disabled':''}><b>${esc(a.label)}</b>${a.cost!=null?`<em>${a.cost} dinars</em>`:`<span>${esc(a.sub)}</span>`}</button>`).join('');
+ acts.querySelectorAll('button').forEach(b=>b.onclick=()=>{audio();sfx('tap');list[+b.dataset.i].f()})}
+function after(){if(sel){const u=unitAt(sel.x,sel.y);if(u&&u.owner===G.cur&&sel.mode!=='city')selectUnit(u);else hl=null}draw();flushQueue();save()}
+function selectUnit(u){if(u.owner!==G.cur){hl=null;return}hl={u,mv:[...moves(u).values()],at:targets(u)}}
+async function tapTile(x,y){if(busy||!G||G.over||!P().human)return;audio();
+ if(hl&&hl.u&&G.units.includes(hl.u)){const u=hl.u;
+  if(hl.at.some(([a,b])=>a===x&&b===y)){const e=unitAt(x,y);if(e){if(atPeace(u.owner,e.owner)){const guest=cityAt(e.x,e.y)&&cityAt(e.x,e.y).owner===u.owner;
+     choose(guest?'Break guest right?':'Break the peace?',guest?'This unit is a guest in your city. Attacking it breaks guest right: every kingdom will turn on you for 10 turns.':'You are at peace with '+facOf(e.owner).n+'. Attacking declares war.',[{n:'Attack',d:'War it is',f:async()=>{await attack(u,e);sel={x:u.x,y:u.y};after()}},{n:'Cancel',d:'Keep the peace',f:()=>{}}]);return}
+    await attack(u,e);sel=G.units.includes(u)?{x:u.x,y:u.y}:null;after();return}}
+  if(hl.mv.some(([a,b])=>a===x&&b===y)){await moveUnit(u,x,y);sel={x,y};after();return}}
+ const u=unitAt(x,y);if(sel&&sel.x===x&&sel.y===y){const c=cityAt(x,y);if(u&&c){sel={x,y,mode:sel.mode==='city'?'unit':'city'};if(sel.mode==='unit')selectUnit(u);else hl=null;sfx('tap');draw();return}}
+ sel={x,y};if(u&&u.owner===G.cur&&seen(G.cur,x,y))selectUnit(u);else hl=null;sfx('tap');draw()}
+$('map').addEventListener('click',e=>{const t=e.target.closest('.tl');if(!t)return;tapTile(+t.dataset.x,+t.dataset.y)});
+
+/* ---------- modals ---------- */
+let queue=[];
+function flushQueue(){if($('modal').hidden&&queue.length){const f=queue.shift();f()}}
+function modal(html){$('sheet').innerHTML=html;$('modal').hidden=false}
+function close(){$('modal').hidden=true;draw();setTimeout(flushQueue,30)}
+function choose(title,text,opts){modal(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row">${opts.map((o,i)=>`<button class="big ${i===0?'go':''}" data-i="${i}">${esc(o.n)}<br><small style="font-weight:400">${esc(o.d)}</small></button>`).join('')}</div>`);
+ $('sheet').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sfx('tap');$('modal').hidden=true;opts[+b.dataset.i].f();draw();save();setTimeout(flushQueue,30)})}
+function techSheet(){const pi=G.cur,p=P();const brs=[...new Set(Object.values(TECH).map(t=>t.br))];
+ let h=`<h2>Techs</h2><p>Cost grows with your number of cities. You have <b style="color:var(--gold)">${p.din}</b> dinars.</p><div class="techs">`;
+ brs.forEach(br=>{h+=`<div class="br">${esc(br)}</div>`;Object.entries(TECH).filter(([k,t])=>t.br===br).forEach(([k,t])=>{const own=has(p,k),can=canResearch(pi,k),c=techCost(pi,k);
+  h+=`<button class="tb ${own?'own':can&&p.din>=c?'can':''}" data-t="${k}" ${own||!can?'disabled':''}><b>${esc(t.n)}</b>${esc(t.d)}<br>${own?'learned':can?c+' dinars':'needs '+esc(TECH[t.p].n)}</button>`})});
+ h+=`</div><div class="row"><button class="big" id="mx">Close</button></div>`;modal(h);
+ $('sheet').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(research(pi,b.dataset.t)){sfx('tech');techSheet();hud()}else sfx('bad')});$('mx').onclick=close}
+function majlis(){const pi=G.cur,p=P();let h=`<h2>Majlis</h2><p>Kingdoms at peace cannot attack each other, and caravans may enter their cities. Attacking a guest inside your own city breaks guest right.</p>`;
+ if(p.bad)h+=`<p style="color:var(--red)">You broke guest right. No one will make peace for ${p.bad} more turns.</p>`;
+ G.players.forEach((q,i)=>{if(i===pi||!q.alive)return;const f=FAC[q.fac];const met=p.met.includes(i);const r=p.rel[i];
+  h+=`<div class="rel"><i style="background:${f.c}"></i><div><b>${esc(f.n)}</b><br><small>${met?(r==='peace'?'At peace':'At war')+' · '+G.cities.filter(c=>c.owner===i).length+' cities':'Not met yet'}${q.human?' · player':''}</small></div>${met?(r==='peace'?`<button class="war" data-w="${i}">Declare war</button>`:`<button data-p="${i}">Offer peace</button>`):''}</div>`});
+ h+=`<div class="log">${G.log.slice(-14).reverse().map(l=>`<div>${esc(l)}</div>`).join('')}</div><div class="row"><button class="big" id="mx">Close</button></div>`;modal(h);
+ $('sheet').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const o=+b.dataset.p;const q=G.players[o];let ok;
+  if(p.bad)ok=false;else if(q.human)ok=true;else{const ratio=strength(o)/(strength(pi)||1);ok=ratio<1.3?Math.random()<.75:ratio<2?Math.random()<.35:false;if(q.bad)ok=true}
+  if(ok){p.rel[o]='peace';q.rel[pi]='peace';note(FAC[p.fac].n+' and '+FAC[q.fac].n+' made peace');sfx('road')}else{toast(FAC[q.fac].n+' refused');sfx('bad')}majlis();save()});
+ $('sheet').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const o=+b.dataset.w;breakPeace(pi,o,null);majlis();save()});$('mx').onclick=close}
+function note(t){G.log.push('T'+G.turn+': '+t);if(G.log.length>80)G.log.shift();const v=viewerIdx();if(P().human||G.players[v].human)toast(t)}
+let tt=null;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function passScreen(){const p=P(),f=FAC[p.fac];modal(`<h2 style="color:${f.c}">${esc(f.n)}'s turn</h2><p>Pass the phone to the ${esc(f.n)} player. Turn ${G.turn}.</p><div class="row"><button class="big go" id="ready">Ready</button></div>`);
+ $('ready').onclick=()=>{$('modal').hidden=true;sel=null;hl=null;draw();centerOn(capOf(G.cur))}}
+function capOf(pi){return G.cities.find(c=>c.owner===pi&&c.cap)||G.cities.find(c=>c.owner===pi)}
+function gameOver(){const rows=G.players.map((p,i)=>({i,s:p.alive?score(i):0,p})).sort((a,b)=>b.s-a.s);const w=rows[0];
+ const humanWin=w.p.human;try{localStorage.removeItem('mm_save')}catch(e){}
+ modal(`<h2>${humanWin?esc(FAC[w.p.fac].n)+' wins!':esc(FAC[w.p.fac].n)+' wins'}</h2><p>${G.players.some(p=>p.human&&p.alive)?(G.mode==='score'?'After '+G.maxTurn+' turns, the highest score takes the game.':'The last kingdom standing takes the game.'):'Your kingdom has fallen. Try the Easy rivals, or keep a Shield guard home.'}</p>
+ <table class="sc">${rows.map(r=>`<tr><td><span style="color:${FAC[r.p.fac].c}">■</span> ${esc(FAC[r.p.fac].n)}${r.p.human?' (player)':''}${r.p.alive?'':' · fallen'}</td><td>${r.s}</td></tr>`).join('')}</table>
+ <div class="row"><button class="big go" id="again">New game</button><button class="big" id="look">Look at the map</button></div>`);
+ $('again').onclick=()=>{$('modal').hidden=true;setup()};$('look').onclick=()=>{$('modal').hidden=true;draw()};sfx('level')}
+
+/* ---------- setup ---------- */
+let cfg={n:14,mode:'score',diff:1,seats:[{fac:'najd',human:true},{fac:'andalus',human:false},{fac:'iraq',human:false},{fac:'oman',human:false}]};
+try{const c=JSON.parse(localStorage.getItem('mm_cfg')||'null');if(c&&c.seats)cfg=c}catch(e){}
+function setup(){$('title').hidden=true;const used=new Set(cfg.seats.map(s=>s.fac));
+ let h=`<h2>New game</h2><div class="lbl">Your kingdom</div><div class="facs">${FKEYS.map(k=>`<button class="fb ${cfg.seats[0].fac===k?'sel':''}" data-f="${k}"><b><i style="background:${FAC[k].c}"></i>${esc(FAC[k].n)} <span style="opacity:.6;font-size:14px">${FAC[k].ar}</span></b>Starts with ${esc(FAC[k].tech.map(t=>TECH[t].n).join(', '))}. ${esc(FAC[k].u)}.</button>`).join('')}</div>
+ <div class="lbl">Rivals (tap to switch computer or player, for pass and play)</div>${cfg.seats.slice(1).map((s,i)=>`<div class="seat"><i style="background:${FAC[s.fac].c}"></i><div><b>${esc(FAC[s.fac].n)}</b></div><div style="display:flex;gap:4px"><button data-cyc="${i+1}">Change</button><button data-h="${i+1}">${s.human?'Player':'Computer'}</button><button data-x="${i+1}" aria-label="Remove">×</button></div></div>`).join('')}
+ ${cfg.seats.length<5?'<div class="row"><button class="big" id="addr">Add a rival</button></div>':''}
+ <div class="lbl">Mode</div><div class="seg"><button data-m="score" class="${cfg.mode==='score'?'on':''}">Score, 30 turns</button><button data-m="conquest" class="${cfg.mode==='conquest'?'on':''}">Conquest</button></div>
+ <div class="lbl">Rivals play</div><div class="seg">${['Easy','Normal','Hard'].map((l,i)=>`<button data-d="${i}" class="${(cfg.diff??1)===i?'on':''}">${l}</button>`).join('')}</div>
+ <div class="lbl">Map size</div><div class="seg">${[[11,'Small'],[14,'Normal'],[17,'Large']].map(([n,l])=>`<button data-n="${n}" class="${cfg.n===n?'on':''}">${l}</button>`).join('')}</div>
+ <div class="row"><button class="big go" id="start">Start</button><button class="big" id="back">Back</button></div>`;modal(h);
+ const S=$('sheet');const re=()=>{try{localStorage.setItem('mm_cfg',JSON.stringify(cfg))}catch(e){}setup()};
+ S.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f;const j=cfg.seats.findIndex(s=>s.fac===k);if(j>0)cfg.seats[j].fac=cfg.seats[0].fac;cfg.seats[0].fac=k;re()});
+ S.querySelectorAll('[data-cyc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cyc;const free=FKEYS.filter(k=>!cfg.seats.some(s=>s.fac===k));if(free.length){const cur=FKEYS.indexOf(cfg.seats[i].fac);const nx=FKEYS.map((_,j)=>FKEYS[(cur+1+j)%8]).find(k=>free.includes(k));cfg.seats[i].fac=nx}re()});
+ S.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const i=+b.dataset.h;cfg.seats[i].human=!cfg.seats[i].human;re()});
+ S.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(cfg.seats.length>2){cfg.seats.splice(+b.dataset.x,1);re()}});
+ if($('addr'))$('addr').onclick=()=>{const free=FKEYS.filter(k=>!cfg.seats.some(s=>s.fac===k));cfg.seats.push({fac:pick(free),human:false});re()};
+ S.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.m;re()});
+ S.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{cfg.diff=+b.dataset.d;re()});
+ S.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{cfg.n=+b.dataset.n;re()});
+ $('back').onclick=()=>{$('modal').hidden=true;if(!G)$('title').hidden=false};
+ $('start').onclick=()=>{audio();$('modal').hidden=true;sel=null;hl=null;newGame(cfg);zoom=fitZoom();draw();if(G.players.filter(p=>p.human).length>1)passScreen();else centerOn(capOf(0));save()}}
+function howTo(){modal(`<h2>How to play</h2>
+<p><b>Dinars</b> come in every turn from your cities. Spend them on units, harvests and techs.</p>
+<p><b>Grow cities</b> by tapping a resource inside your borders (dates, camels, fish, crops, incense, pearls) and harvesting it. Enough growth levels the city up and you pick a reward.</p>
+<p><b>Villages</b>: move a unit onto one, then capture it next turn to found a city. <b>Ruins</b> hide dinars, books, maps, nomads and sometimes a brass lamp with a wish.</p>
+<p><b>Units</b> move, then attack. White dots show moves, red diamonds show targets. Palm groves, mountains and dunes stop movement. Units on water become dhows once you know Sailing.</p>
+<p><b>Caravans</b> walk to another city and open a road that pays both owners every turn. <b>Taking a city</b> teaches you one of its owner's techs (translation). <b>Poets</b> win enemy units over with verses.</p>
+<p><b>Majlis</b>: offer peace or declare war. Attacking a guest inside your own city breaks guest right, and every kingdom turns on you for 10 turns.</p>
+<p><b>Win</b> on score after 30 turns, or in Conquest mode by being the last kingdom standing.</p>
+<div class="row"><button class="big go" id="mx">Got it</button></div>`);$('mx').onclick=()=>{$('modal').hidden=true;if(!G)$('title').hidden=false}}
+function menuSheet(){modal(`<h2>Menu</h2><div class="row" style="flex-direction:column"><button class="big" id="mHow">How to play</button><button class="big" id="mMute">${muted?'Sound on':'Sound off'}</button><button class="big" id="mNew">New game</button><button class="big go" id="mx">Back to the game</button></div>`);
+ $('mHow').onclick=()=>{$('title').hidden=true;howTo()};$('mMute').onclick=()=>{muted=!muted;try{localStorage.setItem('mm_mute',muted?'1':'0')}catch(e){}menuSheet()};$('mNew').onclick=()=>setup();$('mx').onclick=close}
+function centerOn(c){if(!c)return;requestAnimationFrame(()=>{const w=$('mapWrap'),svg=$('map');const [cx,cy]=iso(c.x,c.y);const W=G.n*TW+20,H=G.n*TH+90;const sx=svg.clientWidth/W;w.scrollLeft=(cx+10)*sx-w.clientWidth/2;w.scrollTop=cy*sx-w.clientHeight/2})}
+function fitZoom(){const ww=$('mapWrap').clientWidth||390;return Math.max(1,Math.min(3.5,72*G.n/ww))}
+function zoomBy(f){const w=$('mapWrap');const cx=(w.scrollLeft+w.clientWidth/2)/w.scrollWidth,cy=(w.scrollTop+w.clientHeight/2)/w.scrollHeight;zoom=Math.max(1,Math.min(4,zoom*f));draw();w.scrollLeft=cx*w.scrollWidth-w.clientWidth/2;w.scrollTop=cy*w.scrollHeight-w.clientHeight/2}
+
+/* ---------- save ---------- */
+function save(){if(!G||G.over)return;try{localStorage.setItem('mm_save',JSON.stringify(G))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('mm_save')||'null');if(s&&s.v===1)return s}catch(e){}return null}
+window.claude?.hot?.snapshot?.(()=>G&&!G.over?{G}:{});
+
+/* ---------- wiring ---------- */
+$('bTech').onclick=()=>{audio();sfx('tap');techSheet()};
+$('bMajlis').onclick=()=>{audio();sfx('tap');majlis()};
+$('end').onclick=()=>{audio();sfx('tap');endTurn()};
+$('menu').onclick=()=>{audio();sfx('tap');menuSheet()};
+$('bNext').onclick=()=>{audio();const idle=G.units.filter(u=>u.owner===G.cur&&!u.moved&&(moves(u).size||targets(u).length||canCapture(u)));if(!idle.length){toast('All units have moved');return}
+ const i=idle.findIndex(u=>hl&&hl.u===u);const u=idle[(i+1)%idle.length];sel={x:u.x,y:u.y};selectUnit(u);draw();centerOn(u);sfx('tap')};
+$('zoom').hidden=false;$('zoom').innerHTML='<button class="ib" id="zi" aria-label="Zoom in">+</button><button class="ib" id="zo" aria-label="Zoom out">−</button>';
+$('zi').onclick=()=>zoomBy(1.3);$('zo').onclick=()=>zoomBy(1/1.3);
+function placeZoom(){const r=$('mapWrap').getBoundingClientRect();const z=$('zoom');z.style.position='fixed';z.style.top=(r.top+8)+'px';z.style.left=(r.right-50)+'px'}
+addEventListener('resize',()=>{if(G)draw();placeZoom()});
+$('tNew').onclick=()=>{audio();setup()};
+$('tHow').onclick=()=>{$('title').hidden=true;howTo()};
+$('tCont').onclick=()=>{audio();const s=load();if(!s)return;G=s;$('title').hidden=true;zoom=fitZoom();draw();if(G.players.filter(p=>p.human&&p.alive).length>1)passScreen();else centerOn(capOf(G.cur))};
+function boot(d){if(d&&d.G){G=d.G;$('title').hidden=true;zoom=fitZoom();draw();centerOn(capOf(G.cur))}else if(load())$('tCont').hidden=false;placeZoom()}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+
+/* test hook: all-computer games */
+window.__mm={tap:(x,y)=>tapTile(x,y),moves:u=>[...moves(u).values()],targets:u=>targets(u),newGame:c=>{newGame(c)},get G(){return G},advance,aiTurn,score,endTurn};
+}
+</script>
+</body>
+</html>
