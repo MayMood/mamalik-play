@@ -24,7 +24,7 @@ body{margin:0;background:radial-gradient(120% 80% at 50% 30%,#13707a,var(--sea2)
 button{font:inherit;color:inherit;cursor:pointer;border:0}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 h1,h2,h3{font-family:'Reem Kufi',Rubik,sans-serif;margin:0;line-height:1.05}
-#app{height:100%;display:flex;flex-direction:column;max-width:620px;margin:0 auto;padding:calc(var(--sat) + 6px) 8px calc(var(--sab) + 8px);gap:6px}
+#app{height:100%;display:flex;flex-direction:column;max-width:620px;margin:0 auto;padding:calc(var(--sat) + 14px) 8px max(8px,calc(var(--sab) - 6px));gap:6px}
 #top{display:flex;align-items:center;gap:6px}
 #fac{display:flex;align-items:center;gap:7px;flex:1;font-weight:700}
 #fac i{width:26px;height:26px;border-radius:7px;border:2px solid var(--ink);flex:none}
@@ -42,11 +42,11 @@ h1,h2,h3{font-family:'Reem Kufi',Rubik,sans-serif;margin:0;line-height:1.05}
 #zoom{position:absolute;right:14px;display:flex;flex-direction:column;gap:6px;z-index:2}
 #toast{position:absolute;left:50%;transform:translateX(-50%);top:58px;background:rgba(26,17,11,.92);padding:7px 14px;border-radius:10px;font-weight:500;font-size:15px;pointer-events:none;opacity:0;transition:opacity .25s;max-width:90%;text-align:center;z-index:5}
 #toast.on{opacity:1}
-#panel{background:var(--panel);border-radius:14px;padding:9px 10px;border-bottom:4px solid var(--line);min-height:118px;display:flex;flex-direction:column;gap:7px}
+#panel{flex:none;background:var(--panel);border-radius:14px;padding:9px 10px;border-bottom:4px solid var(--line);min-height:118px;display:flex;flex-direction:column;gap:7px}
 #info{display:flex;gap:9px;align-items:center;min-height:38px}
 #info .ttl{font-family:'Reem Kufi';font-size:18px;font-weight:700;line-height:1.05}
 #info .sub{font-size:14px;opacity:.8}
-#acts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#acts{display:flex;gap:6px;overflow-x:auto;flex:none;min-height:51px;scrollbar-width:none;padding-bottom:2px}
 #acts::-webkit-scrollbar{display:none}
 .ab{flex:none;min-height:46px;min-width:64px;border-radius:10px;background:var(--panel2);border-bottom:3px solid var(--line);padding:4px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:500;font-size:13px;line-height:1.1}
 .ab b{font-size:15px}
